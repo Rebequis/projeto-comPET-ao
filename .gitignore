@@ -1,32 +1,21 @@
-# Prerequisites
-*.d
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# VSCode
+.vscode/
+!.vscode/extensions.json
 
-# Precompiled Headers
-*.gch
-*.pch
+# Build
+*.bin
+*.hex
+*.elf
+*.map
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
+# Sistema
+.DS_Store
+Thumbs.db
 
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
+# Ambiente
+*.env
