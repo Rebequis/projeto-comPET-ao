@@ -5,7 +5,9 @@
 #define PINO_L0 0
 #define PINO_C0 0
 #define QNT_LIN 3
-#define QNT_COL 3
+#define MASK_COL 0x7
+
+#define DEBOUNCE_DELAY 10
 
 #define BIT_1  1        //  0000 0000 0001
 #define BIT_2  2        //  0000 0000 0010
