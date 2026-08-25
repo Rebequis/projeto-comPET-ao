@@ -5,7 +5,9 @@
 #define PINO_L0 0
 #define PINO_C0 0
 #define QNT_LIN 3
+#define QNT_COL 3
 #define MASK_COL 0x7
+#define MASK_BOTOES 0x0003F000
 
 #define DEBOUNCE_DELAY 10
 
@@ -26,13 +28,14 @@
 // 1111 1111 1111 1100 0000 1111 1111 1111 = ~0003F000           /* Alterar esse número de acordo com o L0 usado */
 // 1100 0011 0110 0010 0011 1000 0000 0100
 // 1100 0011 0110 0000 0000 1000 0000 0100
-#define LER_GPIO (READ_REG(GPIO) >> PINO_L0;)                     /* Pesquisar o nome/uso correto de READ_REG */
-#define CLR_GPIO (WRITE_REG(GPIO, LER_GPIO & ~0x0003F000);)      /* Pesquisar o nome/uso correto de WRITE_REG */
+#define LER_GPIO (READ_PERI_REG(GPIO_IN_REG) >> PINO_L0)                     /* Pesquisar o nome/uso correto de READ_REG */
+#define CLR_GPIO REG_WRITE(GPIO_OUT_W1TC_REG, MASK_BOTOES)
+//#define CLR_GPIO (WRITE_REG(GPIO, LER_GPIO & ~0x0003F000))      /* Pesquisar o nome/uso correto de WRITE_REG */
 
 typedef union {
 	unsigned int value;
 	struct {
-		unsigned int B1 : 1;
+		unsigned int b1 : 1;
 		unsigned int B2 : 1;
 		unsigned int B3 : 1;
 		unsigned int B4 : 1;
