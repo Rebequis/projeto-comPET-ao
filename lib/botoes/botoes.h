@@ -15,6 +15,9 @@
 #define PINO_C2 8
 // GPIO: C2 MSB
 
+#define QNT_LINHAS 3        // Macro auxiliar
+#define QNT_COLUNAS 3       // Macro auxiliar
+
 // Valor correto para manipulação bit a bit. Agora, a máscara é montada automaticamente.
 #define MASCARA_LINHAS  (((uint32_t) 1 << PINO_L0) | ((uint32_t) 1 << PINO_L1) | ((uint32_t) 1 << PINO_L2))
 #define MASCARA_COLUNAS (((uint32_t) 1 << PINO_C0) | ((uint32_t) 1 << PINO_C1) | ((uint32_t) 1 << PINO_C2))
@@ -42,7 +45,7 @@
 
 // Struct "Teclado": responsável por interpretar as entradas recebidas pelo teclado.
 typedef union {
-	unsigned int value;
+	uint16_t valor;
 	struct {
 		unsigned int B1 : 1;
 		unsigned int B2 : 1;
@@ -60,7 +63,7 @@ typedef union {
 void botoes_init();
 
 // Realiza a leitura do GPIO, com filtro. Não sabia do inline, achei interessante.
-static inline uint32_t read_gpio() {
+static inline uint8_t read_gpio() {
     // Deixei o 0 desse PINO_C0 - 0 só para facilitar o entendimento da lógica
     // Aqui, extraimos de "v" o valor posicional de cada coluna e retornamos como um char, organizado como C2,C1 e C0.
     // Ex:
@@ -69,8 +72,8 @@ static inline uint32_t read_gpio() {
     // ao shiftar: 0000 0A00, 0000 00B0, 0000 000C
     // ao usar or: 0000 0ABC
     // Esse valor já está pronto para leitura de colunas.
-    uint32_t value = LER_GPIO() & MASCARA_COLUNAS;
-    return ( ((value >> (PINO_C0 - 0)) & (0x01)) | ((value >> (PINO_C1 - 1)) & (0x02)) | ((value >> (PINO_C2 - 2)) & (0x04)));
+    uint8_t _v = LER_GPIO() & MASCARA_COLUNAS;
+    return ( ((_v >> (PINO_C0 - 0)) & (0x01)) | ((_v) & (0x02)) | ((_v >> (PINO_C2 - 2)) & (0x04)));
 }
 
 // Executa o loop For de acesso ao teclado matricial
