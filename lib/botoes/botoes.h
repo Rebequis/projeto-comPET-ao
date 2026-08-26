@@ -16,14 +16,8 @@
 // GPIO: C2 MSB
 
 // Valor correto para manipulação bit a bit. Agora, a máscara é montada automaticamente.
-#define MASCARA_BOTOES ( \
-    ((uint32_t) 1 << PINO_L0) |  \
-    ((uint32_t) 1 << PINO_L1) |  \
-    ((uint32_t) 1 << PINO_L2) |  \
-    ((uint32_t) 1 << PINO_C0) |  \
-    ((uint32_t) 1 << PINO_C1) |  \
-    ((uint32_t) 1 << PINO_C2)    \
-)
+#define MASCARA_LINHAS  (((uint32_t) 1 << PINO_L0) | ((uint32_t) 1 << PINO_L1) | ((uint32_t) 1 << PINO_L2))
+#define MASCARA_COLUNAS (((uint32_t) 1 << PINO_C0) | ((uint32_t) 1 << PINO_C1) | ((uint32_t) 1 << PINO_C2))
 
 // #define BIT_1  1        //  0000 0000 0001
 // #define BIT_2  2        //  0000 0000 0010
@@ -43,7 +37,7 @@
 // 1100 0011 0110 0010 0011 1000 0000 0100
 // 1100 0011 0110 0000 0000 1000 0000 0100
 #define LER_GPIO() ( (uint32_t) READ_PERI_REG(GPIO_IN_REG) )            /* Testar se o READ_PERI_REG funciona. */
-#define CLR_GPIO() ( REG_WRITE(GPIO_OUT_W1TC_REG, MASCARA_BOTOES) )     /* Pesquisar para não matar o ESP */
+#define CLR_GPIO() ( REG_WRITE(GPIO_OUT_W1TC_REG, MASCARA_LINHAS) )     /* Pesquisar para não matar o ESP */
 //#define CLR_GPIO (WRITE_REG(GPIO, LER_GPIO & ~0x0003F000))            /* Pesquisar o nome/uso correto de WRITE_REG */
 
 // Struct "Teclado": responsável por interpretar as entradas recebidas pelo teclado.
@@ -64,6 +58,20 @@ typedef union {
 
 // Inicializa o módulo de botões (chamado uma vez no setup())
 void botoes_init();
+
+// Realiza a leitura do GPIO, com filtro. Não sabia do inline, achei interessante.
+static inline uint32_t read_gpio() {
+    // Deixei o 0 desse PINO_C0 - 0 só para facilitar o entendimento da lógica
+    // Aqui, extraimos de "v" o valor posicional de cada coluna e retornamos como um char, organizado como C2,C1 e C0.
+    // Ex:
+    // Se a leitura foi "0AB0 C000", A como MSB, separamos em:
+    // 0A00 0000, 00B0 0000, 0000 C000
+    // ao shiftar: 0000 0A00, 0000 00B0, 0000 000C
+    // ao usar or: 0000 0ABC
+    // Esse valor já está pronto para leitura de colunas.
+    uint32_t value = LER_GPIO() & MASCARA_COLUNAS;
+    return ( ((value >> (PINO_C0 - 0)) & (0x01)) | ((value >> (PINO_C1 - 1)) & (0x02)) | ((value >> (PINO_C2 - 2)) & (0x04)));
+}
 
 // Executa o loop For de acesso ao teclado matricial
 Teclado botoes_read_keyboard();
